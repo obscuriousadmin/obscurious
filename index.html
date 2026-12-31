@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Obscurious</title>
+<meta name="description" content="A daily alphabet game. Five prompts, 35 seconds each. The rarer your answer, the higher it climbs. Can you find the 10,000-point answer?">
+<meta property="og:title" content="Obscurious">
+<meta property="og:description" content="Five prompts, 35 seconds each. The rarer your answer, the higher it climbs.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%88%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Antonio:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap">
+<style>
+:root{
+  --page:#EEF2FF;--surface:#FFFFFF;--ink:#0B1438;--muted:#56617F;--line:#D3DBF2;
+  --band1:#1A2A9C;--band2:#3448C0;--band3:#A9B8F0;--band4:#E1E8FC;
+  --bt-dark:rgba(255,255,255,.8);--bt-light:#46517A;
+  --letter:#1A2A9C;--btn:#1A2A9C;--btn-ink:#FFFFFF;
+  --accent:#F0500F;--warn:#B93B0B;
+  --c0:#7C86A6;--c1:#0F8C63;--c2:#2B58EE;--c3:#7A36EC;
+  --gold:#F2B705;--gold-ink:#2E2200;--gold-text:#8A6200;
+  --display:"Big Shoulders Display","Antonio","Arial Narrow",sans-serif;
+  --text:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#080E2E;--surface:#111947;--ink:#E9EEFF;--muted:#9AA5CF;--line:#26316E;
+  --band1:#03071F;--band2:#0B1450;--band3:#17246C;--band4:#22328A;
+  --bt-dark:rgba(233,238,255,.72);--bt-light:rgba(233,238,255,.72);
+  --letter:#DCE4FF;--btn:#DCE4FF;--btn-ink:#0A1033;--accent:#FF6A33;--warn:#FF9466;
+  --c0:#98A2C6;--c1:#3FD49C;--c2:#7A9BFF;--c3:#B693FF;--gold-text:#F5C842;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#080E2E;--surface:#111947;--ink:#E9EEFF;--muted:#9AA5CF;--line:#26316E;
+  --band1:#03071F;--band2:#0B1450;--band3:#17246C;--band4:#22328A;
+  --bt-dark:rgba(233,238,255,.72);--bt-light:rgba(233,238,255,.72);
+  --letter:#DCE4FF;--btn:#DCE4FF;--btn-ink:#0A1033;--accent:#FF6A33;--warn:#FF9466;
+  --c0:#98A2C6;--c1:#3FD49C;--c2:#7A9BFF;--c3:#B693FF;--gold-text:#F5C842;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.45}
+header.top{display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border-bottom:1px solid var(--line);font-size:14px;background:var(--page)}
+.brand{font-family:var(--display);font-weight:800;font-size:20px;line-height:1;margin-right:6px}
+.gno{color:var(--muted)}
+.sp{flex:1}
+.hb{height:28px;border:0;background:transparent;color:var(--ink);font:500 14px/1 var(--text);padding:0 8px;border-radius:6px;cursor:pointer}
+.hb:hover{background:var(--line)}
+main{max-width:560px;margin:0 auto;padding:18px 18px 48px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{appearance:none;border:0;cursor:pointer;font:600 17px/1 var(--text);height:54px;padding:0 24px;border-radius:14px}
+.btn.primary{background:var(--btn);color:var(--btn-ink);width:100%}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.meta{color:var(--muted);font-size:14px;margin:0}
+.word{font-family:var(--display);font-weight:900;font-size:clamp(46px,14.5vw,124px);line-height:.9;margin:40px 0 18px;display:flex;align-items:flex-end}
+.word span{display:inline-block;transform:translateY(calc(var(--i) * -0.055em))}
+.lede{font-size:clamp(18px,4.6vw,21px);line-height:1.4;max-width:31ch;margin:0 0 10px}
+.rounds{list-style:none;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rounds li{height:58px;border:1.5px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rounds .rn{font-size:12px;color:var(--muted)}
+.rounds .rs{font-family:var(--display);font-weight:800;font-size:18px;line-height:1}
+.rounds li.done{border-style:solid;background:var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.next{margin:22px 0 0;color:var(--muted);font-size:14px}
+.next span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.ptop{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.ptop b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pcat{font-size:clamp(20px,5.4vw,24px);font-weight:600;margin:14px 0 0;line-height:1.2}
+.prow{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 12px}
+.letter{font-family:var(--display);font-weight:900;font-size:clamp(116px,34vw,172px);line-height:.78;color:var(--letter)}
+.clock{font-family:var(--display);font-weight:800;font-size:clamp(54px,15vw,72px);line-height:.8;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--accent)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);transform-origin:left center}
+.bar i.low{background:var(--accent)}
+.entry{display:flex;gap:8px;margin-top:14px}
+.entry input{flex:1;min-width:0;height:54px;padding:0 16px;font:500 18px var(--text);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px}
+.entry input:focus{outline:none;border-color:var(--btn)}
+.entry .btn{width:auto;padding:0 18px}
+.fb{min-height:30px;margin:8px 2px 10px;font-size:15px;color:var(--muted);display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.fb.good{color:var(--tc,var(--c1));font-weight:600}.fb .pp{font-family:var(--display);font-weight:800;font-size:28px;line-height:1}.fb.bad{color:var(--warn)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sky{position:relative;height:270px;border-radius:18px;overflow:hidden;display:grid;grid-template-rows:20fr 25fr 25fr 30fr}
+.band{position:relative}
+.band span{position:absolute;right:10px;top:6px;font-size:11px;font-weight:600}
+.b3{background:var(--band1)}.b2{background:var(--band2)}.b1{background:var(--band3)}.b0{background:var(--band4)}
+.b3 span,.b2 span{color:var(--bt-dark)}.b1 span,.b0 span{color:var(--bt-light)}
+.chips{position:absolute;inset:0}
+.chip{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;border:1.5px solid var(--tc);transition:top .9s cubic-bezier(.2,.9,.25,1),background .5s,color .5s,border-color .5s;white-space:nowrap}
+.chip .cn{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chip .cp{font-family:var(--display);font-weight:800;font-size:15px;color:var(--tc)}
+.chip.new{background:var(--accent);color:#fff;border-color:var(--accent)}.chip.new .cp{color:#fff}
+.t0{--tc:var(--c0)}.t1{--tc:var(--c1)}.t2{--tc:var(--c2)}.t3{--tc:var(--c3)}
+.pend{margin-top:10px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pend .pc{border:1.5px dashed var(--line);border-radius:999px;padding:2px 9px;color:var(--ink)}
+.sumhead{display:flex;align-items:center;gap:14px;margin:8px 0 16px}
+.letter.sm{font-size:84px}
+.sumhead h2{font-size:20px;margin:0 0 2px;line-height:1.2}
+.big{margin-left:auto;font-family:var(--display);font-weight:900;font-size:clamp(34px,10vw,56px);line-height:.8;white-space:nowrap}
+.alist{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
+.alist li{display:grid;grid-template-columns:1fr auto minmax(56px,auto);gap:10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
+.an{font-weight:600;overflow-wrap:anywhere}.an small{font-weight:500;color:var(--muted);font-size:12px}
+.at{font-size:13px;color:var(--tc,var(--muted))}
+.ap{font-family:var(--display);font-weight:800;font-size:22px;text-align:right;color:var(--tc,var(--muted))}
+.alist li.pending{--tc:var(--muted)}
+.missed{color:var(--muted);font-size:15px;margin:0 0 20px}
+.empty{color:var(--muted)}
+.total{margin:10px 0 8px;display:flex;align-items:flex-end;gap:10px}
+.tnum{font-family:var(--display);font-weight:900;font-size:clamp(64px,21vw,150px);line-height:.78}
+.tlab{font-size:18px;color:var(--muted);padding-bottom:4px}
+.frows{list-style:none;padding:0;margin:18px 0;border-top:1px solid var(--line)}
+.frows li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fl{font-family:var(--display);font-weight:900;font-size:40px;line-height:.8;color:var(--letter)}
+.fm b{display:block;font-size:15px}
+.fe{display:block;font-size:16px;letter-spacing:1px;margin-top:2px}
+.fa{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.fp{font-family:var(--display);font-weight:800;font-size:26px;white-space:nowrap}
+.share{margin:22px 0;padding:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface)}
+.share pre{margin:0 0 14px;font:500 16px/1.5 var(--text);white-space:pre-wrap;user-select:all;-webkit-user-select:all}
+.srow{display:flex;gap:8px}.srow .btn.ghost{width:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--display);font-weight:800;font-size:28px;line-height:1}
+.stats span{font-size:12px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.checking h2{font-family:var(--display);font-weight:900;font-size:clamp(40px,11vw,60px);line-height:.95;margin:30px 0 12px}
+.dots{display:flex;gap:8px;margin-top:20px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--accent);animation:rise 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes rise{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.overlay{position:fixed;inset:0;background:rgba(4,8,36,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+.sheet{background:var(--surface);color:var(--ink);border-radius:18px;max-width:480px;width:100%;padding:22px;max-height:85vh;overflow:auto}
+.sheet h2{font-family:var(--display);font-weight:900;font-size:38px;margin:0 0 12px;line-height:1}
+.sheet p{margin:0 0 12px}
+.sheet h3{font-size:15px;margin:18px 0 8px}
+.keylist{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--line)}
+.keylist li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.keylist b{font-family:var(--display);font-weight:800;font-size:20px}
+.sheet .close{width:100%;margin-top:8px}
+.t9{--tc:var(--gold-text)}
+.chip.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}.chip.gold .cp{color:var(--gold-ink)}
+.tease{font-size:14px;color:var(--muted);margin:0 0 12px}
+.goldline{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--gold)}
+.toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:30;background:var(--gold);color:var(--gold-ink);font-family:var(--display);font-weight:900;font-size:clamp(34px,10vw,56px);line-height:1;padding:18px 24px;border-radius:20px;text-align:center;width:max-content;max-width:90vw;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .35s}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast small{display:block;font-family:var(--text);font-size:15px;font-weight:600;margin-top:8px}
+.rank{margin:20px 0;padding:16px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
+.rank p{margin:0 0 6px}.rank .rk{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;margin:2px 0 8px}
+.rank .btn{margin-top:8px}
+@media (min-width:600px){.sky{height:310px}.overlay{align-items:center}}
+@media (prefers-reduced-motion:reduce){.chip{transition:none}.shake{animation:none}.dots i{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand" id="brand">Obscurious</span><span class="gno" id="gno"></span>
+  <span class="sp"></span>
+  <button class="hb" id="helpBtn" type="button">How to play</button>
+  <button class="hb" id="statsBtn" type="button">Stats</button>
+</header>
+<main id="app"></main>
+<script src="config.js"></script>
+<script src="categories.js"></script>
+<script>
+(function(){
+"use strict";
+const CATS = window.GAME_CATS || window.RAREFIED_CATS || [];
+const SET = Object.assign({mix:[1, 1, 2, 2, 3], wellKnownShare:0.3, minWellKnown:4}, window.GAME_SETTINGS || window.RAREFIED_SETTINGS || {});
+let SCHED = {};
+const schedFixed = d => scheduledFor(d);
+const ROUND_MS = 35000, ROUNDS = 5, MIN_ANS = 5;
+/* Game #1 is played on the launch date set in config.js */
+const LAUNCH = (window.GAME_CONFIG && /^\d{4}-\d{2}-\d{2}$/.test(String(window.GAME_CONFIG.launchDate || ""))) ? window.GAME_CONFIG.launchDate : "2027-01-01";
+const EPOCH = Date.UTC(+LAUNCH.slice(0, 4), +LAUNCH.slice(5, 7) - 1, +LAUNCH.slice(8, 10));
+const SHARE_URL = (window.GAME_CONFIG && String(window.GAME_CONFIG.shareUrl || "").trim()) || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : "");
+const TIERS = [
+  {min:80, name:"Ultra rare", cls:"t3", emoji:"🟪", pts:2000},
+  {min:55, name:"Rare", cls:"t2", emoji:"🟦", pts:800},
+  {min:30, name:"Uncommon", cls:"t1", emoji:"🟩", pts:400},
+  {min:0,  name:"Common", cls:"t0", emoji:"⬜", pts:200}
+];
+const KEYCAPS = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣"];
+/* Rarity (10 to 100) decides the tier; each tier is worth a fixed number of points */
+const tierOfRar = r => TIERS.find(t => r >= t.min);
+const tierOf = pts => TIERS.find(t => pts >= t.pts) || TIERS[TIERS.length - 1];
+const num = n => Number(n).toLocaleString();
+const NAME = (window.GAME_CONFIG && String(window.GAME_CONFIG.gameName || "").trim()) || "Obscurious";
+const GOLD_PTS = 10000;
+const GOLD_TIER = {name:"💎 #1 answer", cls:"t9", emoji:"💎", pts:GOLD_PTS};
+const tierFor = a => a.gold ? GOLD_TIER : tierOf(a.pts);
+
+/* ---------- text helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const disp = s => String(s).replace(/'/g, "’");
+function base(s){
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/&/g," and ").replace(/['’`.!*+?]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+}
+function keyOf(s){ return base(s).replace(/^the /,"").replace(/\bst\b/g,"saint").replace(/ /g,""); }
+/* Autocorrect: filler words and brand suffixes are ignored, spelling variants are folded together */
+const STOP = new Set(["the", "and", "n", "of", "a", "an"]);
+const NUMW = {"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","11":"eleven","12":"twelve"};
+const STRIP_ALL = ["company", "co", "inc", "ltd", "limited", "pvt", "private", "corp", "corporation", "group", "brand", "brands", "international"];
+const STRIP_BY = {
+  cars:["motors", "motor", "automobiles", "automobile", "automotive", "auto", "autos", "cars", "car", "vehicles"],
+  beauty:["beauty", "cosmetics", "cosmetic", "skincare", "haircare", "labs", "lab", "herbals", "naturals", "organics", "paris", "professional"],
+  celeb:["beauty", "cosmetics", "skincare", "haircare", "labs", "collection", "fragrances", "fragrance", "organics", "wellness", "tequila", "vodka", "coffee", "energy"],
+  restaurants:["restaurant", "restaurants", "cafe", "grill", "steakhouse", "pizza", "coffee", "kitchen", "diner", "eatery", "foods"],
+  fashion:["clothing", "clothes", "apparel", "fashion", "fashions", "jeans"],
+  tech:["technologies", "technology", "tech", "software", "systems", "app", "apps", "labs", "com"],
+  snacks:["chips", "snacks", "biscuits", "biscuit", "candy", "candies", "chocolates"],
+  cocktails:["cocktail"]
+};
+const _strip = {};
+function stripFor(cat){
+  const id = cat && cat.id ? cat.id : "";
+  if (!_strip[id]) _strip[id] = new Set(STRIP_ALL.concat(STRIP_BY[id] || []));
+  return _strip[id];
+}
+function looseWords(s, strip){
+  const w = base(s).replace(/\bst\b/g, "saint").replace(/\bmt\b/g, "mount").replace(/\bdr\b/g, "doctor")
+    .split(" ").map(x => NUMW[x] || x).filter(x => x && !STOP.has(x));
+  const kept = strip ? w.filter(x => !strip.has(x)) : w;
+  return kept.length ? kept : w;
+}
+const skel = w => w.replace(/ph/g, "f").replace(/ck/g, "k").replace(/z/g, "s").replace(/(.)\1+/g, "$1");
+function lettersOf(s){
+  const t = base(s), out = new Set();
+  if (/[a-z]/.test(t[0] || "")) out.add(t[0].toUpperCase());
+  if (t.startsWith("the ") && /[a-z]/.test(t[4] || "")) out.add(t[4].toUpperCase());
+  return out;
+}
+function osa(a, b, max){
+  const n = a.length, m = b.length;
+  if (Math.abs(n - m) > max) return max + 1;
+  let p2 = null, p1 = Array.from({length:m + 1}, (_, j) => j);
+  for (let i = 1; i <= n; i++){
+    const c = [i]; let rowMin = i;
+    for (let j = 1; j <= m; j++){
+      let v = Math.min(p1[j] + 1, c[j-1] + 1, p1[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) v = Math.min(v, p2[j-2] + 1);
+      c.push(v); if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > max) return max + 1;
+    p2 = p1; p1 = c;
+  }
+  return p1[m];
+}
+
+/* ---------- categories ---------- */
+function entries(cat){
+  if (cat._e) return cat._e;
+  const seen = new Set();
+  cat._e = cat.d.split("|").map(s => s.trim()).filter(Boolean).map(raw => {
+    const names = raw.split("~").map(x => x.trim()).filter(Boolean);
+    const L = new Set(); names.forEach(n => lettersOf(n).forEach(l => L.add(l)));
+    return {names, name:names[0], letters:L, k:keyOf(names[0])};
+  }).filter(e => { if (!e.k || seen.has(e.k)) return false; seen.add(e.k); return true; });
+  cat._e.forEach((e, gi) => { e.gi = gi; });
+  return cat._e;
+}
+function lettersFor(cat){
+  if (cat._L) return cat._L;
+  const all = entries(cat), pool = Math.max(25, Math.round(all.length * SET.wellKnownShare));
+  const count = {}, known = {};
+  all.forEach((e, gi) => e.letters.forEach(l => { count[l] = (count[l] || 0) + 1; if (gi < pool) known[l] = (known[l] || 0) + 1; }));
+  cat._count = count; cat._known = known;
+  /* Automatic picks only use letters with plenty of well-known answers */
+  cat._L = Object.keys(count).filter(l => count[l] >= MIN_ANS && (known[l] || 0) >= SET.minWellKnown).sort();
+  return cat._L;
+}
+const catById = id => CATS.find(c => c.id === id);
+
+function makePrompt(catId, L){
+  const cat = typeof catId === "string" ? catById(catId) : catId;
+  const all = entries(cat), N = all.length;
+  const sub = all.filter(e => e.letters.has(L)).map(e => ({
+    names:e.names, gi:e.gi, disp:e.names.find(n => lettersOf(n).has(L)) || e.name
+  }));
+  const n = sub.length;
+  /* Rarity blends rank within this letter with rank across the whole category */
+  const rar = sub.map((e, i) => {
+    const local = n <= 1 ? 0.5 : i / (n - 1), global = N <= 1 ? 0.5 : e.gi / (N - 1);
+    return Math.round(10 + 90 * Math.pow(0.5 * local + 0.5 * global, 0.9));
+  });
+  const pts = rar.map(r => tierOfRar(r).pts);
+  const exact = new Map(), alias = new Map(), loose = new Map(), looseList = [];
+  const strip = stripFor(cat);
+  sub.forEach((e, i) => e.names.forEach(nm => {
+    const k = keyOf(nm); if (k && !exact.has(k)){ exact.set(k, i); alias.set(k, nm); }
+    const w = looseWords(nm, strip), sk = skel(w.join(""));
+    if (!sk) return;
+    if (!loose.has(sk)) loose.set(sk, i);
+    looseList.push({sk, sp:w.join(" "), len:w.join("").length, i});
+  }));
+  return {cat, L, sub, rar, pts, exact, alias, loose, looseList, strip};
+}
+
+/* Returns the matched answer's index, -1 for no match, or {amb:[indexes]} when the input could be several answers */
+function match(P, raw){
+  const k = keyOf(raw); if (!k) return -1;
+  for (const t of [k, k.replace(/es$/, ""), k.replace(/s$/, ""), k + "s"]) if (P.exact.has(t)) return P.exact.get(t);
+  const w = looseWords(raw, P.strip), lk = w.join("");
+  if (lk.length < 2) return -1;
+  for (const t of [lk, lk.replace(/es$/, ""), lk.replace(/s$/, ""), lk + "s"]){ const sk = skel(t); if (P.loose.has(sk)) return P.loose.get(sk); }
+  /* The first words of a longer answer, like "Saint Vincent" or "Trinidad" */
+  if (lk.length >= 4){
+    const sp = w.join(" "), hits = new Set();
+    let cover = 0;
+    P.looseList.forEach(x => { if (x.sp.startsWith(sp + " ")){ hits.add(x.i); cover = Math.max(cover, lk.length / x.len); } });
+    if (hits.size === 1) return cover >= 0.35 ? [...hits][0] : -1;
+    if (hits.size > 1) return {amb:[...hits].sort((a, b) => a - b).slice(0, 3)};
+  }
+  /* Typos: about one slip per four letters, swapped letters count as one */
+  const sk = skel(lk), n = sk.length, max = n <= 3 ? 0 : n <= 6 ? 1 : n <= 10 ? 2 : 3;
+  if (!max) return -1;
+  const best = new Map();
+  P.looseList.forEach(x => {
+    if (Math.abs(x.sk.length - n) > max) return;
+    const d = osa(sk, x.sk, max);
+    if (d <= max && (!best.has(x.i) || d < best.get(x.i))) best.set(x.i, d);
+  });
+  if (!best.size) return -1;
+  const ranked = [...best].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  if (ranked.length > 1 && ranked[1][1] === ranked[0][1]) return {amb:ranked.filter(r => r[1] === ranked[0][1]).map(r => r[0]).slice(0, 3)};
+  return ranked[0][0];
+}
+
+/* Each round hides one #1 answer: well known enough to find, rare enough that few will.
+   You can choose it in the planner; otherwise it's picked from the middle of the list. */
+function goldIndex(P, date, given){
+  if (given){ const m = match(P, given); if (typeof m === "number" && m >= 0) return m; }
+  const n = P.sub.length;
+  if (!n) return -1;
+  const lo = Math.floor((n - 1) * 0.4), hi = Math.max(lo, Math.ceil((n - 1) * 0.8));
+  const rng = rngFrom(seedOf("gold:" + date + ":" + (P.cat.id === "custom" ? P.cat.name : P.cat.id) + ":" + P.L));
+  return lo + Math.floor(rng() * (hi - lo + 1));
+}
+
+/* ---------- daily seed ---------- */
+function seedOf(str){
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909);
+  return (h ^= h >>> 16) >>> 0;
+}
+function rngFrom(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dailySet(date, avoid, avoidCats){
+  const rng = rngFrom(seedOf("rarefied:" + date));
+  const order = CATS.slice();
+  for (let i = order.length - 1; i > 0; i--){ const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const usedL = new Set(), usedG = new Set(), usedC = new Set(), out = [];
+  const pickLetter = (c, pass) => {
+    const Ls = lettersFor(c).filter(l => !usedL.has(l) && !(pass < 3 && avoid && avoid.has(c.id + "|" + l)));
+    if (!Ls.length) return null;
+    const w = Ls.map(l => Math.sqrt(c._known[l] || 1));
+    let r = rng() * w.reduce((a, b) => a + b, 0), pick = Ls[Ls.length - 1];
+    for (let i = 0; i < Ls.length; i++){ r -= w[i]; if (r <= 0){ pick = Ls[i]; break; } }
+    return pick;
+  };
+  for (const lvl of (SET.mix || []).slice(0, ROUNDS).concat([0, 0, 0, 0, 0]).slice(0, ROUNDS)){
+    let got = null;
+    /* Relax step by step: first drop yesterday's categories rule, then the difficulty, and only then allow a recent repeat */
+    for (let pass = 0; pass < 5 && !got; pass++){
+      for (const c of order){
+        if (usedC.has(c.id) || usedG.has(c.g)) continue;
+        if ((pass < 2 || pass === 3) && lvl && (c.lvl || 2) !== lvl) continue;
+        if (pass === 0 && avoidCats && avoidCats.has(c.id)) continue;
+        const L = pickLetter(c, pass);
+        if (L){ got = {c:c.id, L}; usedL.add(L); usedG.add(c.g); usedC.add(c.id); break; }
+      }
+    }
+    if (got) out.push(got);
+  }
+  return out;
+}
+/* Automatic days never repeat a category-and-letter pair from the previous 30 days
+   (counting your planned days too), and skip yesterday's categories when they can. */
+const EPOCH_DAY = LAUNCH, NOREPEAT = 30, _auto = new Map();
+let fixedFor = () => null;
+function resetAuto(){ _auto.clear(); }
+function recentFor(x){
+  const avoid = new Set(); let yCats = new Set();
+  for (let k = 1; k <= NOREPEAT; k++){
+    const y = addDays(x, -k);
+    if (y < EPOCH_DAY) break;
+    const ps = fixedFor(y) || _auto.get(y) || dailySet(y);
+    ps.forEach(p => avoid.add(p.c + "|" + p.L));
+    if (k === 1) yCats = new Set(ps.map(p => p.c));
+  }
+  return {avoid, yCats};
+}
+function autoSet(d){
+  if (_auto.has(d)) return _auto.get(d);
+  if (d < EPOCH_DAY){ const s0 = dailySet(d); _auto.set(d, s0); return s0; }
+  for (let x = EPOCH_DAY; x <= d; x = addDays(x, 1)){
+    if (_auto.has(x)) continue;
+    const r = recentFor(x);
+    _auto.set(x, dailySet(x, r.avoid, r.yCats));
+  }
+  return _auto.get(d);
+}
+
+/* ---------- your schedule (schedule.js) ---------- */
+function normPrompt(p){
+  if (!p || typeof p !== "object") return null;
+  const L = String(p.L || "").trim().toUpperCase().slice(0, 1);
+  if (!/^[A-Z]$/.test(L)) return null;
+  if (p.answers || p.d){
+    const list = Array.isArray(p.answers) ? p.answers : String(p.d || "").split("|");
+    const d = list.map(x => String(x).replace(/\|/g, "").trim()).filter(Boolean).join("|");
+    const name = String(p.name || "").trim();
+    if (!name || !d) return null;
+    if (!entries({id:"custom", name, d}).some(e => e.letters.has(L))) return null;
+    return Object.assign({c:"custom", name, L, d}, p.gold ? {gold:String(p.gold).slice(0, 80)} : {});
+  }
+  const cat = catById(p.c);
+  if (!cat || !entries(cat).some(e => e.letters.has(L))) return null;
+  return Object.assign({c:cat.id, L}, p.gold ? {gold:String(p.gold).slice(0, 80)} : {});
+}
+function scheduledFor(d){
+  const raw = SCHED && SCHED[d];
+  if (!Array.isArray(raw)) return null;
+  const out = [];
+  raw.forEach(x => { const p = normPrompt(x); if (p && out.length < ROUNDS && !out.some(q => q.c === p.c && q.L === p.L && q.name === p.name)) out.push(p); });
+  if (!out.length) return null;
+  for (let k = 0; out.length < ROUNDS && k < 20; k++){
+    for (const p of dailySet(k ? d + "#" + k : d)){
+      if (out.length >= ROUNDS) break;
+      if (!out.some(q => q.L === p.L || q.c === p.c)) out.push(p);
+    }
+  }
+  return out.length === ROUNDS ? out : null;
+}
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, "0");
+function today(){ const n = new Date(); return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()); }
+function parts(d){ return d.split("-").map(Number); }
+function addDays(d, n){ const [y, m, dd] = parts(d); const x = new Date(y, m - 1, dd + n); return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate()); }
+function prevDay(d){ const [y, m, dd] = parts(d); const x = new Date(y, m - 1, dd - 1); return x.getFullYear() + "-" + pad(x.getMonth() + 1) + "-" + pad(x.getDate()); }
+function gameNo(d){ const [y, m, dd] = parts(d); return Math.max(1, Math.round((Date.UTC(y, m - 1, dd) - EPOCH) / 864e5) + 1); }
+function longDate(d){ const [y, m, dd] = parts(d); return new Date(y, m - 1, dd).toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"}); }
+function msToMidnight(){ const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n; }
+function fmt(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 3600) + ":" + pad(Math.floor(s % 3600 / 60)) + ":" + pad(s % 60); }
+
+/* ---------- storage ---------- */
+const store = {
+  get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const dayKey = d => "rarefied:v1:day:" + d, HIST = "rarefied:v1:history";
+
+/* ---------- game state ---------- */
+const app = $("#app");
+let G = null, PROMPTS = [], playing = false, timer = null, endAt = 0, cur = -1, lanes = [], busy = false;
+
+function newGame(d){ return {date:d, prompts:scheduledFor(d) || autoSet(d), rounds:Array.from({length:ROUNDS}, () => ({answers:[], started:false, done:false})), final:false}; }
+function loadGame(){
+  const d = today();
+  let g = store.get(dayKey(d));
+  if (!g || !Array.isArray(g.prompts) || g.prompts.length !== ROUNDS || g.prompts.some(p => !normPrompt(p)) || !g.rounds.some(r => r.started)) g = newGame(d);
+  g.rounds.forEach(r => { if (r.started && !r.done) r.done = true; });
+  G = g; PROMPTS = []; save();
+  $("#gno").textContent = "#" + gameNo(G.date);
+}
+function save(){ if (G) store.set(dayKey(G.date), G); }
+function P(ri){ if (!PROMPTS[ri]){ const p = G.prompts[ri]; PROMPTS[ri] = makePrompt(p.c === "custom" ? {id:"custom", name:p.name, d:p.d} : p.c, p.L); PROMPTS[ri].gold = goldIndex(PROMPTS[ri], G.date, p.gold); } return PROMPTS[ri]; }
+const okAnswers = ri => G.rounds[ri].answers.filter(a => a.st === "ok");
+const roundScore = ri => okAnswers(ri).reduce((s, a) => s + a.pts, 0);
+const total = () => G.rounds.reduce((s, _, i) => s + roundScore(i), 0);
+const countSt = st => G.rounds.reduce((s, r) => s + r.answers.filter(a => a.st === st).length, 0);
+
+/* ---------- home ---------- */
+function renderHome(){
+  const done = G.rounds.filter(r => r.done).length;
+  const label = done === 0 ? "Play today’s game" : done < ROUNDS ? "Continue with round " + (done + 1) : "See final score";
+  app.innerHTML = `
+  <section>
+    <h1 class="word" aria-label="${esc(NAME)}">${NAME.split("").map((ch, i) => `<span aria-hidden="true" style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("")}</h1>
+    <p class="lede">Five prompts, 35 seconds each. Name as many as you can: the rarer the answer, the higher it climbs. Every round also hides one #1 answer worth 10,000 points.</p>
+    <p class="meta">Game #${gameNo(G.date)}, ${esc(longDate(G.date))}</p>
+    <ol class="rounds" aria-label="Today’s rounds">${G.rounds.map((r, i) => `<li class="${r.done ? "done" : ""}"><span class="rn">Round ${i + 1}</span><span class="rs">${r.done ? num(roundScore(i)) : ""}</span></li>`).join("")}</ol>
+    <button class="btn primary" id="go" type="button">${label}</button>
+    <ul class="legend" aria-label="Scoring">
+      <li><i class="sw" style="background:var(--c0)"></i>Common 200</li>
+      <li><i class="sw" style="background:var(--c1)"></i>Uncommon 400</li>
+      <li><i class="sw" style="background:var(--c2)"></i>Rare 800</li>
+      <li><i class="sw" style="background:var(--c3)"></i>Ultra rare 2,000</li>
+      <li><i class="sw" style="background:var(--gold)"></i>💎 #1 answer 10,000</li>
+    </ul>
+    <p class="next">New prompts in <span data-countdown>${fmt(msToMidnight())}</span>, at midnight your time.</p>
+  </section>`;
+  $("#go").onclick = () => { if (done < ROUNDS) startRound(done); else finish(); };
+}
+
+/* ---------- play ---------- */
+function startRound(ri){
+  cur = ri; lanes = [];
+  const R = G.rounds[ri]; R.started = true; save();
+  const p = P(ri);
+  app.innerHTML = `
+  <section>
+    <div class="ptop"><span>Round ${ri + 1} of ${ROUNDS}</span><span>Round score <b id="rscore">0</b></span></div>
+    <p class="pcat">${esc(p.cat.name)} starting with</p>
+    <div class="prow"><span class="letter">${p.L}</span><span class="clock" id="clock" aria-label="Seconds left">35</span></div>
+    <p class="tease">💎 One answer here is worth 10,000 points. Can you find it?</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="entry">
+      <input id="ans" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="Type an answer, press Enter" aria-label="Your answer">
+      <button class="btn primary" id="add" type="button">Add</button>
+    </div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <div class="sky" id="sky" aria-label="Your answers by rarity">
+      <div class="band b3"><span>Ultra rare</span></div>
+      <div class="band b2"><span>Rare</span></div>
+      <div class="band b1"><span>Uncommon</span></div>
+      <div class="band b0"><span>Common</span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>`;
+  const input = $("#ans");
+  input.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); submit(); } });
+  $("#add").onclick = () => { submit(); input.focus(); };
+  input.focus();
+  endAt = Date.now() + ROUND_MS; playing = true;
+  const bar = $("#bar");
+  bar.style.transform = "scaleX(1)";
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `transform ${ROUND_MS}ms linear`; bar.style.transform = "scaleX(0)"; }));
+  clearInterval(timer); timer = setInterval(tick, 100); tick();
+}
+function tick(){
+  const left = Math.max(0, endAt - Date.now()), s = Math.ceil(left / 1000);
+  const c = $("#clock"), b = $("#bar");
+  if (c){ c.textContent = s; c.classList.toggle("low", s <= 10); }
+  if (b) b.classList.toggle("low", s <= 10);
+  if (left <= 0) endRound();
+}
+function fb(msg, kind){ const el = $("#fb"); if (!el) return; el.textContent = msg; el.className = "fb " + (kind || ""); }
+function shake(){ const el = $("#ans"); if (!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+function submit(){
+  if (!playing) return;
+  const input = $("#ans"), raw = input.value.trim();
+  if (!raw) return;
+  input.value = "";
+  const p = P(cur), R = G.rounds[cur];
+  if (!lettersOf(raw).has(p.L)){ fb(`“${raw}” doesn’t start with ${p.L}.`, "bad"); shake(); return; }
+  const idx = match(p, raw);
+  if (idx && typeof idx === "object"){
+    const names = idx.amb.map(i => disp(p.sub[i].disp));
+    fb(`“${raw}” could be ${names.length > 1 ? names.slice(0, -1).join(", ") + " or " + names[names.length - 1] : names[0]}. Be more specific.`, "bad");
+    return;
+  }
+  if (idx >= 0){
+    if (R.answers.some(a => a.st === "ok" && a.i === idx)){ fb(`You already have ${disp(p.sub[idx].disp)}.`, "bad"); return; }
+    const typed = p.alias.get(keyOf(raw));
+    const shown = typed && p.exact.get(keyOf(raw)) === idx && lettersOf(typed).has(p.L) ? typed : p.sub[idx].disp;
+    const a = {i:idx, name:shown, pts:p.pts[idx], r:p.rar[idx], st:"ok", raw};
+    if (idx === p.gold){ a.gold = true; a.pts = GOLD_PTS; }
+    R.answers.push(a); save(); addChip(a, true); updateRoundScore();
+    fbScore(a);
+    if (a.gold) celebrate(a);
+    return;
+  }
+  fb(`“${raw}” isn’t on our list.`, "bad"); shake();
+}
+function fbScore(a){
+  const el = $("#fb"); if (!el) return;
+  const t = tierFor(a);
+  el.textContent = ""; el.className = "fb good " + t.cls;
+  const pp = document.createElement("span"); pp.className = "pp"; pp.textContent = "+" + num(a.pts);
+  const tx = document.createElement("span"); tx.textContent = t.name + ": " + disp(a.name);
+  el.append(pp, tx);
+}
+function celebrate(a){
+  const t = document.createElement("div");
+  t.className = "toast"; t.setAttribute("role", "status");
+  t.innerHTML = `💎 +${num(GOLD_PTS)}<small>${esc(disp(a.name))} is today’s #1 answer</small>`;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("on")));
+  setTimeout(() => t.classList.remove("on"), 2000);
+  setTimeout(() => t.remove(), 2500);
+}
+function updateRoundScore(){ const el = $("#rscore"); if (el) el.textContent = num(roundScore(cur)); }
+function addChip(a, fresh){
+  const chips = $("#chips"); if (!chips) return;
+  const H = chips.clientHeight, W = chips.clientWidth;
+  const nl = W < 420 ? 2 : 3;
+  if (lanes.length !== nl) lanes = Array.from({length:nl}, () => []);
+  const rv = a.r != null ? a.r : ({200:20, 400:42, 800:67, 2000:90}[a.pts] || 50);
+  const y = a.gold ? 14 : Math.max(15, Math.min(H - 15, (1 - rv / 100) * H));
+  let best = 0, bestD = -1;
+  lanes.forEach((ys, li) => { const d = ys.length ? Math.min(...ys.map(v => Math.abs(v - y))) : 1e9; if (d > bestD){ bestD = d; best = li; } });
+  lanes[best].push(y);
+  const laneW = (W * 0.8) / nl;
+  const el = document.createElement("div");
+  el.className = "chip " + (a.gold ? "gold" : tierOf(a.pts).cls) + (fresh && !a.gold ? " new" : "");
+  el.style.left = (8 + best * laneW) + "px";
+  el.style.maxWidth = (laneW - 8) + "px";
+  const nm = document.createElement("span"); nm.className = "cn"; nm.textContent = disp(a.name);
+  const pt = document.createElement("span"); pt.className = "cp"; pt.textContent = num(a.pts);
+  el.append(nm, pt);
+  el.style.top = (fresh ? H + 20 : y) + "px";
+  chips.appendChild(el);
+  if (fresh){
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.top = y + "px"; }));
+    setTimeout(() => el.classList.remove("new"), 1400);
+  }
+}
+function endRound(){
+  if (!playing) return;
+  playing = false; clearInterval(timer);
+  G.rounds[cur].done = true; save();
+  const inp = $("#ans"), add = $("#add");
+  if (inp){ inp.disabled = true; inp.blur(); }
+  if (add) add.disabled = true;
+  fb("Time’s up.", "");
+  const ri = cur;
+  setTimeout(() => renderSummary(ri), 900);
+}
+
+/* ---------- round summary ---------- */
+function rowHtml(a){
+  const t = tierFor(a);
+  return `<li class="${t.cls}"><span class="an">${esc(disp(a.name))}</span><span class="at">${t.name}</span><span class="ap">${num(a.pts)}</span></li>`;
+}
+function goldLine(ri){
+  const p = P(ri);
+  if (p.gold < 0) return "";
+  const name = esc(disp(p.sub[p.gold].disp));
+  return okAnswers(ri).some(a => a.gold)
+    ? `<p class="goldline">💎 You found today’s #1 answer, <b>${name}</b>, worth 10,000 points.</p>`
+    : `<p class="goldline">💎 Today’s 10,000-point answer was <b>${name}</b>. Tomorrow’s could be yours.</p>`;
+}
+function renderSummary(ri){
+  const p = P(ri), R = G.rounds[ri];
+  const ok = okAnswers(ri).slice().sort((a, b) => b.pts - a.pts);
+  const got = new Set(ok.map(a => a.i));
+  const missed = [];
+  for (let i = p.sub.length - 1; i >= 0 && missed.length < 3; i--) if (!got.has(i) && i !== p.gold) missed.push(disp(p.sub[i].disp));
+  const last = ri === ROUNDS - 1;
+  app.innerHTML = `
+  <section>
+    <p class="meta">Round ${ri + 1} of ${ROUNDS}</p>
+    <div class="sumhead"><span class="letter sm">${p.L}</span><div><h2>${esc(p.cat.name)}</h2><p class="meta">${ok.length} answer${ok.length === 1 ? "" : "s"}</p></div><span class="big">${num(roundScore(ri))}</span></div>
+    ${goldLine(ri)}
+    ${ok.length ? `<ul class="alist">${ok.map(rowHtml).join("")}</ul>` : `<p class="empty">No answers this round, so it scores 0.</p>`}
+    ${missed.length ? `<p class="missed">Rare ones you missed: ${missed.map(esc).join(", ")}.</p>` : ""}
+    <button class="btn primary" id="next" type="button" disabled>${last ? "See final score" : "Start round " + (ri + 2)}</button>
+  </section>`;
+  const nb = $("#next");
+  setTimeout(() => { nb.disabled = false; }, 800);
+  nb.onclick = () => { if (last) finish(); else startRound(ri + 1); };
+}
+
+/* ---------- final ---------- */
+function finish(){
+  G.final = true; save(); recordHistory();
+  renderFinal();
+}
+const GOLDH = "rarefied:v1:golds";
+const goldCount = () => G.rounds.reduce((s, _, ri) => s + okAnswers(ri).filter(a => a.gold).length, 0);
+function recordHistory(){
+  const h = store.get(HIST) || {}; h[G.date] = total(); store.set(HIST, h);
+  const gh = store.get(GOLDH) || {}; gh[G.date] = goldCount(); store.set(GOLDH, gh);
+}
+function stats(){
+  const h = store.get(HIST) || {}, days = Object.keys(h), vals = days.map(d => h[d]);
+  let d = today(), streak = 0;
+  if (h[d] === undefined) d = prevDay(d);
+  while (h[d] !== undefined){ streak++; d = prevDay(d); }
+  return {played:days.length, streak, best:vals.length ? Math.max(...vals) : 0, avg:vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0};
+}
+function statsHtml(){
+  const s = stats();
+  return `<div><b>${s.played}</b><span>Played</span></div><div><b>${s.streak}</b><span>Day streak</span></div><div><b>${num(s.best)}</b><span>Best</span></div><div><b>${Object.values(store.get(GOLDH) || {}).reduce((a, b) => a + (Number(b) || 0), 0)}</b><span>💎 #1 answers</span></div>`;
+}
+function emojiRow(ri){
+  const ok = okAnswers(ri).slice().sort((a, b) => b.pts - a.pts);
+  return ok.map(a => tierFor(a).emoji).join("") || "✖️";
+}
+function shareText(){
+  const lines = [NAME + " #" + gameNo(G.date) + ": " + num(total()) + " points"];
+  if (G.rank && G.rank.rank) lines.push("🌍 World rank #" + G.rank.rank + " of " + G.rank.players);
+  G.prompts.forEach((_, ri) => lines.push(KEYCAPS[ri] + " " + emojiRow(ri)));
+  if (SHARE_URL) lines.push(SHARE_URL);
+  return lines.join("\n");
+}
+function renderFinal(){
+  const all = [];
+  G.rounds.forEach((r, ri) => okAnswers(ri).forEach(a => all.push(a)));
+  const top = all.sort((a, b) => b.pts - a.pts)[0];
+  const golds = all.filter(a => a.gold).length;
+  app.innerHTML = `
+  <section>
+    <p class="meta">Game #${gameNo(G.date)}, ${esc(longDate(G.date))}</p>
+    <p class="total"><span class="tnum">${num(total())}</span><span class="tlab">points</span></p>
+    ${golds ? `<p class="goldline">💎 You found ${golds === 1 ? "a #1 answer" : golds + " #1 answers"} today, worth 10,000 points each.</p>` : ""}
+    ${top ? `<p>Your highest climber: <b>${esc(disp(top.name))}</b>, ${num(top.pts)} points.</p>` : ""}
+    ${RANK_ON ? `<div class="rank" id="rank" aria-live="polite">${rankHtml()}</div>` : ""}
+    <ul class="frows">${G.prompts.map((p, ri) => {
+      const names = okAnswers(ri).slice().sort((a, b) => b.pts - a.pts).map(a => disp(a.name) + " " + num(a.pts));
+      return `<li><span class="fl">${p.L}</span><div class="fm"><b>${esc(P(ri).cat.name)}</b><span class="fe">${emojiRow(ri)}</span><span class="fa">${names.length ? esc(names.join(", ")) : "No answers"}</span></div><span class="fp">${num(roundScore(ri))}</span></li>`;
+    }).join("")}</ul>
+    <div class="share">
+      <pre id="stext">${esc(shareText())}</pre>
+      <div class="srow"><button class="btn primary" id="share" type="button">Share result</button><button class="btn ghost" id="copy" type="button">Copy</button></div>
+      <p class="fb" id="sfb" aria-live="polite"></p>
+    </div>
+    <div class="stats">${statsHtml()}</div>
+    <p class="next">Next game in <span data-countdown>${fmt(msToMidnight())}</span>, at midnight your time.</p>
+  </section>`;
+  $("#share").onclick = doShare;
+  $("#copy").onclick = doCopy;
+  refreshRank();
+}
+/* ---------- world rank (optional, needs config.js) ---------- */
+const CFG = window.GAME_CONFIG || {};
+const RANK_ON = !!(CFG.supabaseUrl && CFG.supabaseKey);
+const PID = "rarefied:v1:player";
+function playerId(){
+  let id = store.get(PID);
+  if (!id){
+    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+    store.set(PID, id);
+  }
+  return id;
+}
+async function rpc(fn, body){
+  const h = {"Content-Type":"application/json", apikey:CFG.supabaseKey};
+  if (/^eyJ/.test(CFG.supabaseKey)) h.Authorization = "Bearer " + CFG.supabaseKey;
+  const r = await fetch(String(CFG.supabaseUrl).replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, {method:"POST", headers:h, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error("rank " + r.status);
+  return r.json();
+}
+function rankHtml(){
+  const r = G.rank;
+  if (!r || !r.rank) return `<p class="meta">Finding your world rank…</p>`;
+  const players = Number(r.players) || 1, pct = Math.max(1, Math.ceil(r.rank / players * 100));
+  return `<p class="meta">Your world rank today</p>
+    <p class="rk">#${Number(r.rank).toLocaleString()}</p>
+    <p>${players === 1 ? "You’re the first player to finish today." : `Out of ${players.toLocaleString()} players, that’s the top ${pct}%.`}${r.best ? ` Today’s top score is ${Number(r.best).toLocaleString()}.` : ""}</p>
+    ${r.jackpot_players ? `<p class="meta">💎 ${Number(r.jackpot_players).toLocaleString()} ${r.jackpot_players == 1 ? "player has" : "players have"} found a #1 answer today.</p>` : ""}
+    <button class="btn ghost" id="rankBtn" type="button">Refresh rank</button>`;
+}
+let ranking = false;
+async function refreshRank(){
+  if (!RANK_ON || ranking || !G || !G.final) return;
+  ranking = true;
+  try {
+    const res = G.sent
+      ? await rpc("rank_for", {p_day:G.date, p_player:playerId()})
+      : await rpc("submit_score", {p_day:G.date, p_player:playerId(), p_score:total(), p_jackpots:goldCount()});
+    if (res && res.rank){ G.rank = res; G.sent = true; save(); }
+    else if (G.sent){ G.sent = false; save(); }
+  } catch(e){}
+  ranking = false;
+  paintRank();
+}
+function paintRank(){
+  const el = $("#rank");
+  if (!el) return;
+  el.innerHTML = G.rank && G.rank.rank ? rankHtml()
+    : `<p class="meta">Your world rank isn’t available right now.</p><button class="btn ghost" id="rankBtn" type="button">Try again</button>`;
+  const b = $("#rankBtn"); if (b) b.onclick = refreshRank;
+  const st = $("#stext"); if (st) st.textContent = shareText();
+}
+function sfb(msg){ const el = $("#sfb"); if (el) el.textContent = msg; }
+async function doShare(){
+  const t = shareText();
+  if (navigator.share){
+    try { await navigator.share({text:t}); return; }
+    catch(e){ if (e && e.name === "AbortError") return; }
+  }
+  doCopy();
+}
+async function doCopy(){
+  const t = shareText();
+  try { await navigator.clipboard.writeText(t); sfb("Copied. Paste it anywhere."); return; } catch(e){}
+  const pre = $("#stext"), r = document.createRange();
+  r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  let ok = false; try { ok = document.execCommand("copy"); } catch(_){}
+  sfb(ok ? "Copied. Paste it anywhere." : "Your result is selected. Copy it with your keyboard, or long-press on a phone.");
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){
+  const o = document.createElement("div");
+  o.className = "overlay";
+  o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}<button class="btn ghost close" type="button">Close</button></div>`;
+  document.body.appendChild(o);
+  const close = () => { o.remove(); document.removeEventListener("keydown", onKey); const a = $("#ans"); if (a && playing) a.focus(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  o.addEventListener("click", e => { if (e.target === o || e.target.classList.contains("close")) close(); });
+  o.querySelector(".close").focus();
+}
+$("#helpBtn").onclick = () => openSheet(`
+  <h2>How to play</h2>
+  <p>Every day there are five rounds, like “Countries starting with S.” Each round lasts 35 seconds. Type an answer, press Enter, and keep going. There’s no limit on how many answers you can give.</p>
+  <h3>Points</h3>
+  <ul class="keylist">
+    <li><span>⬜ Common</span><b>200</b></li>
+    <li><span>🟩 Uncommon</span><b>400</b></li>
+    <li><span>🟦 Rare</span><b>800</b></li>
+    <li><span>🟪 Ultra rare</span><b>2,000</b></li>
+    <li><span>💎 The #1 answer</span><b>10,000</b></li>
+  </ul>
+  <p>The first answers most people think of are common. The deeper the cut, the rarer it is and the higher it climbs.</p>
+  <p>💎 Every round hides one secret #1 answer worth 10,000 points. You’ll see what it was when the round ends.</p>
+  <h3>What counts</h3>
+  <p>Answers must start with the round’s letter. A leading “The” is optional, so The Beatles works for T or B. Each answer counts once, and other well-known names work too, like Burma for Myanmar.</p>
+  <p>Typos and missing little words are fine: “rum coke” counts as Rum and Coke, “Lamborgini” as Lamborghini, and “Hindustan” as Hindustan Motors. If an answer could mean more than one thing, you’ll be asked to be more specific.</p>
+  <p>Answers that aren’t in the game’s lists don’t score. Wrong answers never cost you points.</p>
+  <h3>Each day</h3>
+  <p>Rounds get harder as you go, from easy to hard. Everyone in the world gets the same five prompts, and new ones arrive at midnight in your time zone. You can play once a day; if you leave in the middle of a round, that round ends.</p>
+  ${RANK_ON ? "<p>When you finish, you’ll see your world rank for the day: your place among everyone who has played today, by total points. It updates as more people finish.</p>" : ""}
+  <h3>Sharing</h3>
+  <p>Your result shows one square per answer: ⬜ common, 🟩 uncommon, 🟦 rare, 🟪 ultra rare and 💎 the #1 answer. It never gives the prompts away.</p>
+  ${playing ? "<p><b>The clock is still running.</b></p>" : ""}`);
+$("#statsBtn").onclick = () => openSheet(`<h2>Your stats</h2><div class="stats">${statsHtml()}</div><p class="meta">Stats are saved in this browser.</p>`);
+
+/* ---------- clock and start ---------- */
+fixedFor = schedFixed;
+function loadSchedule(){
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; const s = window.GAME_SCHEDULE || window.RAREFIED_SCHEDULE; SCHED = s && typeof s === "object" ? s : {}; resetAuto(); res(); };
+    if (window.GAME_CONFIG && window.GAME_CONFIG.inlineSchedule){ fin(); return; }
+    const el = document.createElement("script");
+    el.src = "schedule.js?v=" + today() + "-" + Math.floor(Date.now() / 600000);
+    el.onload = fin; el.onerror = fin; setTimeout(fin, 4000);
+    document.head.appendChild(el);
+  });
+}
+let rolling = false;
+setInterval(() => {
+  document.querySelectorAll("[data-countdown]").forEach(el => el.textContent = fmt(msToMidnight()));
+  if (!playing && !busy && !rolling && G && today() !== G.date){
+    rolling = true;
+    loadSchedule().then(() => { rolling = false; loadGame(); renderHome(); });
+  }
+}, 1000);
+
+if (!CATS.length){
+  app.innerHTML = `<p class="empty">The answer lists didn’t load. Upload categories.js to the same folder as index.html.</p>`;
+} else {
+  app.innerHTML = `<p class="meta">Loading today’s game…</p>`;
+  document.title = NAME; $("#brand").textContent = NAME;
+  loadSchedule().then(() => { loadGame(); if (G.final) renderFinal(); else renderHome(); });
+}
+})();
+</script>
+</body>
+</html>
